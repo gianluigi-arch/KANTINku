@@ -742,8 +742,7 @@ window.toggleCartNote = function (menuId) {
 
 function renderCart() {
   const container = document.getElementById("cartItems");
-  const subtotalEl = document.getElementById("cartSubtotal");
-  const countEl = document.getElementById("cartItemCountLabel");
+  const totalLabelEl = document.getElementById("cartTotalLabel");
   const totalEl = document.getElementById("cartTotal");
   const checkoutBtn = document.getElementById("checkoutBtn");
 
@@ -754,8 +753,7 @@ function renderCart() {
   if (!entries.length) {
     state.openNoteIds = {};
     container.innerHTML = `<div class="empty-cart-state">Keranjang masih kosong. Pilih menu di sebelah kiri.</div>`;
-    if (countEl) countEl.textContent = "0 item dipilih";
-    subtotalEl.textContent = "Rp0";
+    if (totalLabelEl) totalLabelEl.textContent = "Total";
     totalEl.textContent = "Rp0";
     checkoutBtn.disabled = true;
     checkoutBtn.textContent = state.user ? "Proses Pesanan Sekarang" : "Masuk / Daftar untuk Memesan";
@@ -772,6 +770,10 @@ function renderCart() {
       const isNoteOpen = Boolean(state.openNoteIds[item.id]);
       const hasNote = Boolean((note || "").trim());
       const atMax = qty >= item.stock;
+      const priceHtml =
+        qty > 1
+          ? `${rp(sub)} <span class="cart-unit-price">&middot; ${qty} &times; ${rp(item.price)}</span>`
+          : rp(sub);
       return `
         <div class="cart-row">
           <div class="cart-row-main">
@@ -780,7 +782,7 @@ function renderCart() {
             </div>
             <div class="cart-meta">
               <div class="cart-item-name">${item.name}</div>
-              <div class="cart-item-price">${rp(sub)} <span class="cart-unit-price">(${rp(item.price)})</span></div>
+              <div class="cart-item-price">${priceHtml}</div>
               <button type="button" class="note-toggle-btn ${hasNote ? "has-note" : ""}" onclick="toggleCartNote('${item.id}')">
                 ${hasNote ? `Catatan: ${note.replace(/</g, "&lt;")}` : "+ Catatan"}
               </button>
@@ -809,8 +811,7 @@ function renderCart() {
     })
     .join("");
 
-  if (countEl) countEl.textContent = `${totalQty} item dipilih`;
-  subtotalEl.textContent = rp(total);
+  if (totalLabelEl) totalLabelEl.textContent = `Total (${totalQty} item)`;
   totalEl.textContent = rp(total);
   checkoutBtn.disabled = false;
   checkoutBtn.textContent = state.user

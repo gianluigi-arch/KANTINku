@@ -495,12 +495,13 @@ body {
   filter: contrast(1.06) saturate(1.08);
   transition: transform 0.2s ease;
 }
-.prod-img-wrap[data-item="MENU-001"] img { transform: translate(2px, 3px) rotate(-1.5deg) scale(1.04); filter: contrast(1.08) saturate(1.1) sepia(0.05); }
-.prod-img-wrap[data-item="MENU-002"] img { transform: translate(-3px, 2px) rotate(1.2deg) scale(1.03); filter: contrast(1.07) saturate(1.08); }
-.prod-img-wrap[data-item="MENU-003"] img { transform: translate(1px, 4px) scale(1.04); filter: contrast(1.05) saturate(1.06) brightness(0.99); }
-.prod-img-wrap[data-item="MENU-004"] img { transform: translate(-2px, 2px) scale(1.01); filter: contrast(1.08) saturate(1.12); }
-.prod-img-wrap[data-item="MENU-005"] img { transform: translate(3px, 2px) scale(1.01); filter: contrast(1.06) saturate(1.05) sepia(0.06); }
-.prod-img-wrap[data-item="MENU-006"] img { transform: translate(-1px, 4px) rotate(-1deg) scale(1.05); filter: contrast(1.08) saturate(1.1) sepia(0.04); }
+/* Hanya contrast >= 1 dan saturate (tanpa brightness < 1 / sepia agar latar #FFF tetap 100% transparan di multiply) */
+.prod-img-wrap[data-item="MENU-001"] img { transform: rotate(-1.2deg) scale(1.04); filter: contrast(1.06) saturate(1.08); }
+.prod-img-wrap[data-item="MENU-002"] img { transform: rotate(1deg) scale(1.03); filter: contrast(1.05) saturate(1.06); }
+.prod-img-wrap[data-item="MENU-003"] img { transform: scale(1.04); filter: contrast(1.05) saturate(1.06); }
+.prod-img-wrap[data-item="MENU-004"] img { transform: scale(1.02); filter: contrast(1.06) saturate(1.08); }
+.prod-img-wrap[data-item="MENU-005"] img { transform: scale(1.02); filter: contrast(1.06) saturate(1.06); }
+.prod-img-wrap[data-item="MENU-006"] img { transform: rotate(-0.8deg) scale(1.05); filter: contrast(1.06) saturate(1.08); }
 .prod-card:hover .prod-img-wrap img {
   transform: scale(1.07);
 }
