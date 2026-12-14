@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KantinKu — Aplikasi Pemesanan Kantin Kampus</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo-kantinku.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HEADER ATAS -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-mark" onclick="switchView('menu')">
+          <img src="assets/logo-kantinku.svg" alt="Logo KantinKu" class="brand-logo" />
+          <div class="brand-stack">
+            <span class="brand-main">KantinKu</span>
+            <span class="brand-sub-tag">KANTIN KAMPUS</span>
+          </div>
+        </div>
+        <div class="topbar-date" id="liveDate">Senin, 14 Desember</div>
+      </div>
+
+      <div class="topbar-right">
+        <!-- Hanya tampil di layar tablet/mobile (disembunyikan di desktop) -->
+        <div class="orders-counter tnum" id="ordersCounterWrap">
+          Total: <strong id="totalOrdersCount">0 Pesanan</strong>
+        </div>
+
+        <button class="pill-nav active" data-view="menu">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span id="navMenuLabel">Menu</span>
+        </button>
+
+        <button class="pill-nav" data-view="orders">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>Riwayat</span>
+        </button>
+
+        <!-- KHUSUS ADMIN: tersembunyi untuk Pengunjung & Pelanggan -->
+        <button class="pill-nav hidden" id="navAdminBtn" data-view="admin">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Kelola Admin</span>
+        </button>
+
+        <button class="icon-circle-btn" id="apiStatus" title="Status koneksi server backend">
+          <span class="api-dot"></span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </button>
+
+        <button class="btn-auth-pill" id="openAuthBtn">Masuk / Daftar</button>
+
+        <div class="user-chip hidden" id="userChip">
+          <span class="avatar-mini" id="userInitials">GA</span>
+          <div class="user-chip-text">
+            <span class="user-chip-name" id="userDisplayName">Pengguna</span>
+            <span class="user-chip-role" id="userDisplayRole">Pelanggan</span>
+          </div>
+          <button class="logout-x" id="logoutBtn" title="Keluar dari akun">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- NOTIFIKASI -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- =================================================================== -->
+    <!-- HALAMAN 1: KATALOG MENU & PANEL DETAIL PESANAN                      -->
+    <!-- =================================================================== -->
+    <section id="view-menu" class="view active">
+      <div class="pos-layout">
+        <!-- KOLOM KIRI: PENCARIAN, KATEGORI KOMPAK, KATALOG MENU -->
+        <div class="pos-left">
+          <div class="search-pill">
+            <svg class="search-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="menuSearch" placeholder="Cari menu makanan, minuman, atau camilan..." />
+            <span class="kbd-hint" title="Tekan / untuk mencari">/</span>
+          </div>
+
+          <!-- Filter Kategori Horizontal Kompak (maks 60px) -->
+          <div class="cat-grid" id="categoryCards"></div>
+
+          <!-- Grid Kartu Menu -->
+          <div class="product-grid" id="menuGrid"></div>
+        </div>
+
+        <!-- KOLOM KANAN: PANEL DETAIL PESANAN -->
+        <aside class="receipt-panel">
+          <!-- Header Rata Kiri + Badge Nomor Pesanan di Kanan -->
+          <div class="receipt-top">
+            <h2 class="receipt-title">Detail Pesanan</h2>
+            <div class="receipt-top-actions">
+              <span class="receipt-num tnum" id="nextOrderNumber">#ORD-003</span>
+              <button class="clear-icon-btn" id="clearCartBtn" title="Kosongkan keranjang">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Toggle Tipe Pesanan (Bahasa Indonesia) -->
+          <div class="order-type-toggle">
+            <button class="toggle-opt active" data-type="Makan di Tempat">Makan di Tempat</button>
+            <button class="toggle-opt" data-type="Bawa Pulang">Bawa Pulang</button>
+          </div>
+
+          <!-- Baris Nama Pemesan & Nomor Meja sejajar 1 baris (hemat ~70px) -->
+          <div class="receipt-fields" id="receiptFieldsRow">
+            <div class="pill-field">
+              <label>Nama Pemesan</label>
+              <!-- Pengunjung / Pelanggan login: teks statis bersih -->
+              <div id="loggedCustomerBox" class="logged-customer-box">
+                <span id="loggedCustomerName">Pengunjung</span>
+              </div>
+              <!-- Admin Kasir: dropdown pilih pelanggan -->
+              <select id="checkoutCustomer" class="pill-input hidden"></select>
+            </div>
+            <div class="pill-field">
+              <label for="tableInput">Nomor Meja</label>
+              <input type="text" id="tableInput" class="pill-input center-text tnum" value="B1" maxlength="8" />
+            </div>
+          </div>
+
+          <!-- Daftar Pesanan (Satu-satunya area scroll di panel kanan) -->
+          <div class="section-mini-label">Daftar Pesanan</div>
+          <div class="order-list-box" id="cartItems">
+            <div class="empty-cart-state">
+              Belum ada menu dipilih.<br />Klik tombol <b>+</b> pada katalog menu.
+            </div>
+          </div>
+
+          <!-- Rincian Pembayaran & CTA Terkunci di Bawah Panel -->
+          <div class="payment-section">
+            <div class="section-mini-label">Rincian Pembayaran</div>
+            <div class="pay-row tnum">
+              <span>Subtotal</span>
+              <span id="cartSubtotal">Rp0</span>
+            </div>
+            <div class="pay-row tnum">
+              <span>Biaya Layanan</span>
+              <span>Rp0</span>
+            </div>
+            <div class="pay-divider"></div>
+            <div class="pay-row pay-total tnum">
+              <span>Total</span>
+              <strong id="cartTotal">Rp0</strong>
+            </div>
+
+            <button id="checkoutBtn" class="btn-checkout" disabled>
+              Proses Pesanan Sekarang
+            </button>
+            <p class="guest-hint" id="guestCheckoutHint">
+              Bebas lihat menu dulu. Masuk atau daftar saat siap memesan.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- HALAMAN 2: RIWAYAT & STATUS PESANAN (LAYOUT 2 KOLOM IDENTIK 1fr 376px) -->
+    <!-- =================================================================== -->
+    <section id="view-orders" class="view">
+      <div class="pos-layout">
+        <!-- KOLOM KIRI: FILTER, 3 KPI KOMPAK 60px, DAFTAR KARTU PESANAN -->
+        <div class="pos-left">
+          <div class="view-toolbar">
+            <div class="search-pill" style="flex:1;">
+              <svg class="search-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="historySearch" placeholder="Cari nomor pesanan atau nama menu..." />
+            </div>
+            <div class="inline-select hidden" id="historyFilterWrap">
+              <select id="historyCustomer" class="pill-input" aria-label="Pilih Pelanggan"></select>
+            </div>
+          </div>
+
+          <!-- 3 Kartu Statistik Horizontal Kompak (60px, identik dengan kartu kategori) -->
+          <div class="kpi-grid" id="historyStats"></div>
+
+          <!-- Daftar Kartu Pesanan Mengambang di Kanvas Krem -->
+          <div class="history-grid" id="historyList"></div>
+        </div>
+
+        <!-- KOLOM KANAN: PANEL DETAIL TRANSAKSI TERPILIH (376px IDENTIK) -->
+        <aside class="receipt-panel">
+          <div class="receipt-top">
+            <h2 class="receipt-title">Rincian Transaksi</h2>
+            <span class="receipt-num tnum" id="detailOrderId">-</span>
+          </div>
+          <div class="order-list-box" id="historyDetailBody">
+            <div class="empty-cart-state">
+              Pilih salah satu kartu pesanan di samping untuk melihat rincian lengkap.
+            </div>
+          </div>
+          <div class="payment-section" id="historyDetailFoot">
+            <button type="button" class="btn-checkout" onclick="switchView('menu')">
+              Buat Pesanan Baru
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- HALAMAN 3: KELOLA ADMIN (LAYOUT 2 KOLOM IDENTIK 1fr 376px)          -->
+    <!-- =================================================================== -->
+    <section id="view-admin" class="view">
+      <!-- TAB DATA MENU -->
+      <div id="admin-tab-menu" class="admin-panel active">
+        <div class="pos-layout">
+          <div class="pos-left">
+            <div class="view-toolbar">
+              <div class="admin-seg">
+                <button class="seg-btn active" data-tab="menu">Data Menu</button>
+                <button class="seg-btn" data-tab="customers">Data Pelanggan</button>
+                <button class="seg-btn" data-tab="orders">Data Pesanan</button>
+              </div>
+              <span class="toolbar-meta">Kelola katalog menu &amp; ketersediaan stok</span>
+            </div>
+
+            <div class="surface-card">
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>Menu</th><th>Kategori</th><th>Harga</th><th>Stok</th><th>Aksi</th></tr>
+                  </thead>
+                  <tbody id="adminMenuTable"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <aside class="receipt-panel">
+            <div class="receipt-top">
+              <h2 class="receipt-title" id="menuFormTitle">Tambah Menu Baru</h2>
+              <span class="receipt-num">MenuItem</span>
+            </div>
+            <form id="menuForm" class="panel-form">
+              <input type="hidden" id="menuEditId" />
+              <div class="pill-field">
+                <label>Nama Menu</label>
+                <input type="text" id="menuName" class="pill-input" placeholder="Contoh: Nasi Goreng Kampus" required />
+              </div>
+              <div class="pill-field">
+                <label>Kategori</label>
+                <select id="menuCategory" class="pill-input">
+                  <option value="Makanan">Makanan</option>
+                  <option value="Minuman">Minuman</option>
+                  <option value="Camilan">Camilan</option>
+                </select>
+              </div>
+              <div class="two-col">
+                <div class="pill-field">
+                  <label>Harga (Rp)</label>
+                  <input type="number" id="menuPrice" class="pill-input tnum" min="500" step="500" placeholder="15000" required />
+                </div>
+                <div class="pill-field">
+                  <label>Stok</label>
+                  <input type="number" id="menuStock" class="pill-input tnum" min="0" placeholder="10" required />
+                </div>
+              </div>
+              <div class="payment-section">
+                <button type="submit" class="btn-checkout">Simpan Menu</button>
+                <button type="button" id="menuCancelEdit" class="btn-soft-block hidden">Batal Ubah</button>
+              </div>
+            </form>
+          </aside>
+        </div>
+      </div>
+
+      <!-- TAB DATA PELANGGAN -->
+      <div id="admin-tab-customers" class="admin-panel">
+        <div class="pos-layout">
+          <div class="pos-left">
+            <div class="view-toolbar">
+              <div class="admin-seg">
+                <button class="seg-btn" data-tab="menu">Data Menu</button>
+                <button class="seg-btn active" data-tab="customers">Data Pelanggan</button>
+                <button class="seg-btn" data-tab="orders">Data Pesanan</button>
+              </div>
+              <span class="toolbar-meta">Kelola akun mahasiswa terdaftar</span>
+            </div>
+
+            <div class="surface-card">
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>ID</th><th>Nama</th><th>NIM</th><th>Nomor HP</th><th>Aksi</th></tr>
+                  </thead>
+                  <tbody id="adminCustomerTable"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <aside class="receipt-panel">
+            <div class="receipt-top">
+              <h2 class="receipt-title" id="customerFormTitle">Tambah Pelanggan</h2>
+              <span class="receipt-num">Customer</span>
+            </div>
+            <form id="customerForm" class="panel-form">
+              <input type="hidden" id="customerEditId" />
+              <div class="pill-field">
+                <label>Nama Lengkap</label>
+                <input type="text" id="customerName" class="pill-input" placeholder="Nama mahasiswa" required />
+              </div>
+              <div class="pill-field">
+                <label>NIM</label>
+                <input type="text" id="customerNim" class="pill-input tnum" placeholder="103112430xxx" required />
+              </div>
+              <div class="pill-field">
+                <label>Nomor HP</label>
+                <input type="text" id="customerPhone" class="pill-input tnum" placeholder="0812xxxxxxxx" required />
+              </div>
+              <div class="payment-section">
+                <button type="submit" class="btn-checkout">Simpan Pelanggan</button>
+                <button type="button" id="customerCancelEdit" class="btn-soft-block hidden">Batal Ubah</button>
+              </div>
+            </form>
+          </aside>
+        </div>
+      </div>
+
+      <!-- TAB DATA PESANAN -->
+      <div id="admin-tab-orders" class="admin-panel">
+        <div class="pos-layout">
+          <div class="pos-left">
+            <div class="view-toolbar">
+              <div class="admin-seg">
+                <button class="seg-btn" data-tab="menu">Data Menu</button>
+                <button class="seg-btn" data-tab="customers">Data Pelanggan</button>
+                <button class="seg-btn active" data-tab="orders">Data Pesanan</button>
+              </div>
+              <select id="adminOrderFilter" class="pill-input" style="width:auto; min-width:170px; height:42px; padding:0 14px;">
+                <option value="Semua">Semua Status</option>
+                <option value="Menunggu">Menunggu</option>
+                <option value="Diproses">Diproses</option>
+                <option value="Siap Diambil">Siap Diambil</option>
+                <option value="Selesai">Selesai</option>
+                <option value="Dibatalkan">Dibatalkan</option>
+              </select>
+            </div>
+
+            <div class="surface-card">
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>Pesanan</th><th>Pelanggan</th><th>Tipe / Meja</th><th>Item</th><th>Total</th><th>Status</th><th>Aksi</th></tr>
+                  </thead>
+                  <tbody id="adminOrderTable"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <aside class="receipt-panel">
+            <div class="receipt-top">
+              <h2 class="receipt-title">Ringkasan Antrean</h2>
+              <span class="receipt-num">Order</span>
+            </div>
+            <div class="order-list-box" id="adminOrderSummary"></div>
+            <div class="payment-section">
+              <button type="button" class="btn-checkout" onclick="switchView('menu')">
+                Buka Layar Kasir
+              </button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL MASUK & DAFTAR AKUN                                               -->
+  <!-- ======================================================================= -->
+  <div id="authModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <button class="modal-close" id="closeAuthBtn" title="Tutup">&times;</button>
+
+      <div class="modal-brand">
+        <img src="assets/logo-kantinku.svg" alt="KantinKu" class="modal-logo" />
+        <h2>Selamat Datang di KantinKu</h2>
+        <p id="authReasonText">Masuk untuk memesan makanan atau daftar akun pelanggan baru.</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" data-mode="login">Masuk</button>
+        <button type="button" class="auth-tab" data-mode="register">Daftar Akun</button>
+      </div>
+
+      <!-- FORM MASUK -->
+      <form id="loginForm" class="auth-form">
+        <div class="pill-field">
+          <label>NIM Pelanggan atau Nama Pengguna Admin</label>
+          <input type="text" id="loginIdentifier" class="pill-input" placeholder="Contoh: 103112430245 atau admin" required />
+        </div>
+        <div class="pill-field">
+          <label>Kata Sandi</label>
+          <input type="password" id="loginPassword" class="pill-input" placeholder="Masukkan kata sandi" required />
+        </div>
+        <button type="submit" class="btn-checkout" style="margin-top:6px;">Masuk Sekarang</button>
+
+        <div class="demo-creds">
+          <div class="demo-creds-title">Akun Uji Cepat (Klik untuk mengisi otomatis):</div>
+          <div class="demo-btns">
+            <button type="button" class="demo-chip tnum" onclick="fillDemo('103112430245', '123456')">
+              Pelanggan: <b>103112430245</b> / 123456
+            </button>
+            <button type="button" class="demo-chip admin tnum" onclick="fillDemo('admin', 'admin123')">
+              Admin Kantin: <b>admin</b> / admin123
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <!-- FORM DAFTAR AKUN -->
+      <form id="registerForm" class="auth-form hidden">
+        <div class="pill-field">
+          <label>Nama Lengkap</label>
+          <input type="text" id="regName" class="pill-input" placeholder="Nama lengkap mahasiswa" required />
+        </div>
+        <div class="two-col">
+          <div class="pill-field">
+            <label>NIM</label>
+            <input type="text" id="regNim" class="pill-input tnum" placeholder="103112430xxx" required />
+          </div>
+          <div class="pill-field">
+            <label>Nomor HP</label>
+            <input type="text" id="regPhone" class="pill-input tnum" placeholder="0812xxxxxxxx" required />
+          </div>
+        </div>
+        <div class="pill-field">
+          <label>Kata Sandi</label>
+          <input type="password" id="regPassword" class="pill-input" placeholder="Minimal 4 karakter" minlength="4" required />
+        </div>
+        <button type="submit" class="btn-checkout" style="margin-top:6px;">Daftar &amp; Masuk</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
