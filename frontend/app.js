@@ -605,12 +605,14 @@ function renderAdminCustomerSelects() {
 function renderCategoryCards() {
   const container = document.getElementById("categoryCards");
   const cats = ["Semua", "Makanan", "Minuman", "Camilan"];
+  const isAdmin = state.user?.role === "admin";
 
   container.innerHTML = cats
     .map((cat) => {
       const list = cat === "Semua" ? state.menu : state.menu.filter((m) => m.category === cat);
       const totalStock = list.reduce((sum, m) => sum + m.stock, 0);
-      const lowStock = cat !== "Semua" && list.some((m) => m.stock <= 5);
+      // Indikator restock khusus akun Kasir/Admin; disembunyikan dari tampilan Pembeli
+      const lowStock = isAdmin && cat !== "Semua" && list.some((m) => m.stock <= 5);
       const isActive = state.activeCategory === cat;
 
       return `
@@ -649,18 +651,27 @@ function renderMenuGrid() {
     return;
   }
 
+  const isAdmin = state.user?.role === "admin";
   grid.innerHTML = filtered
     .map((m) => {
       const inCart = state.cart[m.id]?.qty || 0;
       const remain = m.stock - inCart;
       const isLow = m.stock <= 5;
+      const stockLabel =
+        m.stock === 0
+          ? "Habis"
+          : isLow
+          ? isAdmin
+            ? `Restock • ${m.stock}`
+            : `Sisa ${m.stock}`
+          : `Stok ${m.stock}`;
       return `
         <div class="prod-card ${inCart > 0 ? "in-cart" : ""}">
-          <div class="prod-badges">
-            <span class="stock-chip ${isLow ? "low" : ""}">${m.stock === 0 ? "Habis" : `Stok ${m.stock}`}</span>
-            ${inCart > 0 ? `<span class="qty-bubble">${inCart}</span>` : ""}
-          </div>
           <div class="prod-img-wrap">
+            <div class="prod-badges">
+              <span class="stock-chip ${isLow ? "low" : ""}">${stockLabel}</span>
+              ${inCart > 0 ? `<span class="qty-bubble">${inCart}</span>` : ""}
+            </div>
             <img src="${getImg(m)}" alt="${m.name}" loading="lazy" />
           </div>
           <div class="prod-bottom">
@@ -893,8 +904,7 @@ function renderHistoryList() {
       const itemsHtml = o.items
         .map(
           (it) =>
-            `<li><b>${it.qty}x</b> ${it.menu_name} &mdash; ${rp(it.subtotal)}${
-              it.note ? ` <span class="ord-note">(${it.note})</span>` : ""
+            `<li><b>${it.qty}x</b> ${it.menu_name} &mdash; ${rp(it.subtotal)}${it.note ? ` <span class="ord-note">(${it.note})</span>` : ""
             }</li>`
         )
         .join("");
@@ -1214,7 +1224,7 @@ document.getElementById("authModal").addEventListener("click", (e) => {
 document.getElementById("logoutBtn").addEventListener("click", async () => {
   try {
     await api("/api/auth/logout", { method: "POST" });
-  } catch {}
+  } catch { }
   clearSession();
   showToast("Berhasil keluar dari akun");
   await refreshAll();
