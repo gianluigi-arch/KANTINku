@@ -1290,6 +1290,156 @@ tr:last-child td { border-bottom: none; }
 }
 .toast.err { background: var(--danger); }
 
+/* ========================================================================== */
+/* HALAMAN 4: PROFIL ANGGOTA KELOMPOK (TIM KAMI - TUGAS 12 PAAS)              */
+/* ========================================================================== */
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.member-card {
+  background: var(--white);
+  border: 1.2px solid var(--sage-line);
+  border-radius: 20px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+.member-card:hover {
+  border-color: #8eb09b;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-soft);
+}
+.member-card.lead {
+  border-color: var(--forest);
+  box-shadow: 0 8px 22px rgba(14, 90, 54, 0.08);
+}
+
+.member-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.member-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--forest-soft);
+  color: var(--forest);
+  font-size: var(--fs-title);
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.member-avatar.lead {
+  background: var(--forest);
+  color: var(--white);
+}
+
+.member-identity {
+  flex: 1;
+  min-width: 0;
+}
+.member-identity h3 {
+  font-size: var(--fs-title);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.member-nim {
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.member-badge {
+  font-size: var(--fs-badge);
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--cream);
+  color: var(--muted);
+  border: 1px solid var(--sage-line);
+  flex-shrink: 0;
+}
+.member-badge.lead {
+  background: var(--forest);
+  color: var(--white);
+  border-color: var(--forest);
+}
+
+.member-role {
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--forest);
+}
+
+.member-desc {
+  font-size: var(--fs-meta);
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--muted);
+  flex: 1;
+}
+
+.member-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid #eef2ee;
+}
+.member-tag {
+  font-size: var(--fs-badge);
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--forest-soft);
+  color: var(--forest);
+}
+
+.project-hero-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--cream);
+  border: 1px solid var(--sage-line);
+  margin-bottom: 10px;
+}
+.project-hero-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+.project-hero-name {
+  font-size: var(--fs-title);
+  font-weight: 700;
+  color: var(--forest);
+}
+.project-hero-sub {
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.repo-link {
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  color: var(--forest);
+  text-decoration: none;
+}
+.repo-link:hover { text-decoration: underline; }
+
 @media (max-width: 1060px) {
   .orders-counter { display: inline-flex; }
   .pos-layout { grid-template-columns: 1fr; }
@@ -1298,6 +1448,7 @@ tr:last-child td { border-bottom: none; }
   .cat-grid { grid-template-columns: repeat(2, 1fr); }
   .kpi-grid { grid-template-columns: 1fr; }
   .history-grid { grid-template-columns: 1fr; }
+  .team-grid { grid-template-columns: 1fr; }
   .product-grid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 600px) {

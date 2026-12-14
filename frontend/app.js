@@ -1,8 +1,14 @@
-// Ganti URL ini ke Public IP / Domain EC2 backend kamu saat deploy ke AWS!
+// Ganti URL ini ke Public IP / Domain backend kamu saat backend di-deploy publik.
+// Saat di-deploy statis di Vercel (PaaS), otomatis beralih ke Mode Demo JSON interaktif.
 const API_BASE = window.KANTINKU_API_URL || "http://localhost:8000";
 const TOKEN_KEY = "kantinku_auth_token";
+const IS_LOCAL_HOST =
+  window.location.hostname === "localhost" ||
+  window.location.hostname === "127.0.0.1" ||
+  window.location.protocol === "file:";
 
 const state = {
+  demoMode: !window.KANTINKU_API_URL && !IS_LOCAL_HOST,
   token: localStorage.getItem(TOKEN_KEY) || null,
   user: null,    // null (Pengunjung) | { id, name, role: "customer"|"admin", nim?, username? }
   customers: [], // hanya diisi jika Admin
@@ -17,6 +23,318 @@ const state = {
   orderType: "Makan di Tempat",
   pendingAction: null,
 };
+
+// ============================================================================
+// MODE DEMO PAAS (IN-MEMORY JSON FALLBACK UNTUK DEPLOY STATIS VERCEL)
+// ============================================================================
+const demoStore = {
+  counters: { CUST: 4, MENU: 6, ORD: 2 },
+  sessions: {},
+  customers: [
+    { id: "CUST-001", name: "Gianluigi Andreas Putra Butarbutar", nim: "103112430245", phone: "081234567001", password: "123456" },
+    { id: "CUST-002", name: "Jeky Sebayang", nim: "103112430160", phone: "081234567002", password: "123456" },
+    { id: "CUST-003", name: "Denna Wahyu Setyobudi", nim: "103112430206", phone: "081234567003", password: "123456" },
+    { id: "CUST-004", name: "Eikel Prinst Sukatendel", nim: "103112430232", phone: "081234567004", password: "123456" },
+  ],
+  menu: [
+    { id: "MENU-001", name: "Nasi Ayam Geprek", category: "Makanan", price: 15000, stock: 12, image: "assets/nasi-geprek.png" },
+    { id: "MENU-002", name: "Mie Goreng Spesial", category: "Makanan", price: 12000, stock: 8, image: "assets/mie-goreng.png" },
+    { id: "MENU-003", name: "Soto Ayam Kampus", category: "Makanan", price: 14000, stock: 10, image: "assets/soto-ayam.png" },
+    { id: "MENU-004", name: "Es Teh Manis", category: "Minuman", price: 5000, stock: 20, image: "assets/es-teh.png" },
+    { id: "MENU-005", name: "Es Kopi Susu", category: "Minuman", price: 10000, stock: 9, image: "assets/es-kopi.png" },
+    { id: "MENU-006", name: "Risoles Mayo", category: "Camilan", price: 6000, stock: 4, image: "assets/risoles-mayo.png" },
+  ],
+  orders: [
+    {
+      id: "ORD-001",
+      customer_id: "CUST-001",
+      order_type: "Makan di Tempat",
+      table_no: "B1",
+      items: [
+        { menu_id: "MENU-001", menu_name: "Nasi Ayam Geprek", price: 15000, qty: 1, subtotal: 15000, note: "Sambal sedang", image: "assets/nasi-geprek.png" },
+        { menu_id: "MENU-004", menu_name: "Es Teh Manis", price: 5000, qty: 1, subtotal: 5000, note: "Sedikit gula", image: "assets/es-teh.png" },
+      ],
+      total_price: 20000,
+      status: "Selesai",
+      created_at: "2026-12-14 10:30",
+    },
+    {
+      id: "ORD-002",
+      customer_id: "CUST-002",
+      order_type: "Bawa Pulang",
+      table_no: "-",
+      items: [
+        { menu_id: "MENU-002", menu_name: "Mie Goreng Spesial", price: 12000, qty: 1, subtotal: 12000, note: "Telur setengah matang", image: "assets/mie-goreng.png" },
+        { menu_id: "MENU-005", menu_name: "Es Kopi Susu", price: 10000, qty: 1, subtotal: 10000, note: "Es normal", image: "assets/es-kopi.png" },
+      ],
+      total_price: 22000,
+      status: "Siap Diambil",
+      created_at: "2026-12-14 11:45",
+    },
+  ],
+};
+
+function demoNextId(prefix) {
+  demoStore.counters[prefix] += 1;
+  return `${prefix}-${String(demoStore.counters[prefix]).padStart(3, "0")}`;
+}
+
+function demoSafeCustomer(c) {
+  const { password, ...rest } = c;
+  return { ...rest };
+}
+
+function demoSessionUser() {
+  if (!state.token) return null;
+  if (demoStore.sessions[state.token]) return demoStore.sessions[state.token];
+  if (state.token === "demo-admin") {
+    return { id: "ADMIN-001", username: "admin", name: "Staf Kantin (Admin)", role: "admin" };
+  }
+  if (state.token.startsWith("demo-cust-")) {
+    const cid = state.token.replace("demo-cust-", "");
+    const c = demoStore.customers.find((x) => x.id === cid);
+    if (c) return { id: c.id, name: c.name, nim: c.nim, phone: c.phone, role: "customer" };
+  }
+  return null;
+}
+
+function demoApi(path, options = {}) {
+  const method = (options.method || "GET").toUpperCase();
+  const body = options.body ? JSON.parse(options.body) : {};
+  const user = demoSessionUser();
+  const requireAuth = () => {
+    if (!user) throw new Error("Silakan masuk terlebih dahulu.");
+    return user;
+  };
+  const requireAdmin = () => {
+    const u = requireAuth();
+    if (u.role !== "admin") throw new Error("Akses ditolak: khusus Admin Kantin.");
+    return u;
+  };
+
+  if (path === "/api/health" && method === "GET") {
+    return {
+      status: "ok",
+      storage: "demo-in-memory-json",
+      counts: { customers: demoStore.customers.length, menu: demoStore.menu.length, orders: demoStore.orders.length },
+      next_order_id: `ORD-${String(demoStore.counters.ORD + 1).padStart(3, "0")}`,
+    };
+  }
+
+  if (path === "/api/auth/me" && method === "GET") {
+    const u = requireAuth();
+    return { user: u };
+  }
+
+  if (path === "/api/auth/logout" && method === "POST") {
+    if (state.token) delete demoStore.sessions[state.token];
+    return { message: "Berhasil keluar" };
+  }
+
+  if (path === "/api/auth/login" && method === "POST") {
+    const idf = (body.identifier || "").trim();
+    const pw = body.password || "";
+    if (idf.toLowerCase() === "admin" && pw === "admin123") {
+      const u = { id: "ADMIN-001", username: "admin", name: "Staf Kantin (Admin)", role: "admin" };
+      const token = "demo-admin";
+      demoStore.sessions[token] = u;
+      return { token, user: u };
+    }
+    const cust = demoStore.customers.find((c) => c.nim === idf);
+    if (!cust || cust.password !== pw) {
+      throw new Error("NIM/username atau kata sandi salah.");
+    }
+    const u = { id: cust.id, name: cust.name, nim: cust.nim, phone: cust.phone, role: "customer" };
+    const token = `demo-cust-${cust.id}`;
+    demoStore.sessions[token] = u;
+    return { token, user: u };
+  }
+
+  if (path === "/api/auth/register" && method === "POST") {
+    const nim = (body.nim || "").trim();
+    if (demoStore.customers.some((c) => c.nim === nim)) {
+      throw new Error(`NIM ${nim} sudah terdaftar.`);
+    }
+    const cust = {
+      id: demoNextId("CUST"),
+      name: (body.name || "").trim(),
+      nim,
+      phone: (body.phone || "").trim(),
+      password: body.password || "123456",
+    };
+    demoStore.customers.push(cust);
+    const u = { id: cust.id, name: cust.name, nim: cust.nim, phone: cust.phone, role: "customer" };
+    const token = `demo-cust-${cust.id}`;
+    demoStore.sessions[token] = u;
+    return { token, user: u };
+  }
+
+  if (path === "/api/menu" && method === "GET") {
+    return demoStore.menu.map((m) => ({ ...m }));
+  }
+
+  if (path === "/api/menu" && method === "POST") {
+    requireAdmin();
+    const item = {
+      id: demoNextId("MENU"),
+      name: body.name,
+      category: body.category,
+      price: Number(body.price),
+      stock: Number(body.stock),
+      image: FALLBACK_IMG[body.category] || "assets/nasi-geprek.png",
+    };
+    demoStore.menu.push(item);
+    return { ...item };
+  }
+
+  const menuMatch = path.match(/^\/api\/menu\/([^/]+)$/);
+  if (menuMatch) {
+    requireAdmin();
+    const idx = demoStore.menu.findIndex((m) => m.id === menuMatch[1]);
+    if (idx === -1) throw new Error("Menu tidak ditemukan.");
+    if (method === "PUT") {
+      demoStore.menu[idx] = { ...demoStore.menu[idx], ...body };
+      return { ...demoStore.menu[idx] };
+    }
+    if (method === "DELETE") {
+      demoStore.menu.splice(idx, 1);
+      return { message: "Menu dihapus" };
+    }
+  }
+
+  if (path === "/api/customers" && method === "GET") {
+    requireAdmin();
+    return demoStore.customers.map(demoSafeCustomer);
+  }
+
+  if (path === "/api/customers" && method === "POST") {
+    requireAdmin();
+    if (demoStore.customers.some((c) => c.nim === body.nim)) {
+      throw new Error(`NIM ${body.nim} sudah terdaftar.`);
+    }
+    const cust = { id: demoNextId("CUST"), ...body, password: body.password || "123456" };
+    demoStore.customers.push(cust);
+    return demoSafeCustomer(cust);
+  }
+
+  const custOrdersMatch = path.match(/^\/api\/customers\/([^/]+)\/orders$/);
+  if (custOrdersMatch && method === "GET") {
+    const u = requireAuth();
+    const cid = custOrdersMatch[1];
+    if (u.role !== "admin" && u.id !== cid) throw new Error("Akses ditolak.");
+    const customer = demoStore.customers.find((c) => c.id === cid);
+    if (!customer) throw new Error("Pelanggan tidak ditemukan.");
+    const orders = demoStore.orders
+      .filter((o) => o.customer_id === cid)
+      .slice()
+      .reverse();
+    const total_spent = orders
+      .filter((o) => o.status !== "Dibatalkan")
+      .reduce((acc, o) => acc + o.total_price, 0);
+    return { customer: demoSafeCustomer(customer), total_orders: orders.length, total_spent, orders };
+  }
+
+  const custMatch = path.match(/^\/api\/customers\/([^/]+)$/);
+  if (custMatch) {
+    requireAdmin();
+    const idx = demoStore.customers.findIndex((c) => c.id === custMatch[1]);
+    if (idx === -1) throw new Error("Pelanggan tidak ditemukan.");
+    if (method === "PUT") {
+      demoStore.customers[idx] = { ...demoStore.customers[idx], ...body };
+      return demoSafeCustomer(demoStore.customers[idx]);
+    }
+    if (method === "DELETE") {
+      demoStore.customers.splice(idx, 1);
+      return { message: "Pelanggan dihapus" };
+    }
+  }
+
+  if (path === "/api/orders" && method === "GET") {
+    requireAdmin();
+    return demoStore.orders
+      .slice()
+      .reverse()
+      .map((o) => {
+        const c = demoStore.customers.find((x) => x.id === o.customer_id);
+        return { ...o, customer_name: c ? c.name : o.customer_id };
+      });
+  }
+
+  if (path === "/api/orders/checkout" && method === "POST") {
+    const u = requireAuth();
+    const cid = u.role === "admin" ? body.customer_id : u.id;
+    const customer = demoStore.customers.find((c) => c.id === cid);
+    if (!customer) throw new Error("Pelanggan tidak ditemukan.");
+    const builtItems = [];
+    let total = 0;
+    for (const reqItem of body.items || []) {
+      const m = demoStore.menu.find((x) => x.id === reqItem.menu_id);
+      if (!m) throw new Error(`Menu ${reqItem.menu_id} tidak ditemukan.`);
+      if (m.stock < reqItem.qty) throw new Error(`Stok ${m.name} tidak mencukupi (tersisa ${m.stock}).`);
+    }
+    for (const reqItem of body.items || []) {
+      const m = demoStore.menu.find((x) => x.id === reqItem.menu_id);
+      m.stock -= reqItem.qty;
+      const subtotal = m.price * reqItem.qty;
+      total += subtotal;
+      builtItems.push({
+        menu_id: m.id,
+        menu_name: m.name,
+        price: m.price,
+        qty: reqItem.qty,
+        subtotal,
+        note: reqItem.note || "",
+        image: m.image,
+      });
+    }
+    const now = new Date();
+    const ts = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+    const order = {
+      id: demoNextId("ORD"),
+      customer_id: cid,
+      order_type: body.order_type || "Makan di Tempat",
+      table_no: body.table_no || "-",
+      items: builtItems,
+      total_price: total,
+      status: "Menunggu",
+      created_at: ts,
+    };
+    demoStore.orders.push(order);
+    return { ...order, customer_name: customer.name };
+  }
+
+  const cancelMatch = path.match(/^\/api\/orders\/([^/]+)\/cancel$/);
+  if (cancelMatch && method === "POST") {
+    const u = requireAuth();
+    const order = demoStore.orders.find((o) => o.id === cancelMatch[1]);
+    if (!order) throw new Error("Pesanan tidak ditemukan.");
+    if (u.role !== "admin" && order.customer_id !== u.id) throw new Error("Akses ditolak.");
+    if (order.status !== "Menunggu") throw new Error("Hanya pesanan berstatus 'Menunggu' yang dapat dibatalkan.");
+    order.items.forEach((it) => {
+      const m = demoStore.menu.find((x) => x.id === it.menu_id);
+      if (m) m.stock += it.qty;
+    });
+    order.status = "Dibatalkan";
+    return { ...order };
+  }
+
+  const ordMatch = path.match(/^\/api\/orders\/([^/]+)$/);
+  if (ordMatch) {
+    requireAdmin();
+    const idx = demoStore.orders.findIndex((o) => o.id === ordMatch[1]);
+    if (idx === -1) throw new Error("Pesanan tidak ditemukan.");
+    if (method === "PUT") {
+      demoStore.orders[idx] = { ...demoStore.orders[idx], status: body.status };
+      return { ...demoStore.orders[idx] };
+    }
+    if (method === "DELETE") {
+      demoStore.orders.splice(idx, 1);
+      return { message: "Pesanan dihapus" };
+    }
+  }
+
+  throw new Error(`Endpoint demo tidak dikenali: ${method} ${path}`);
+}
 
 const rp = (n) => "Rp" + Number(n || 0).toLocaleString("id-ID");
 
@@ -64,11 +382,20 @@ function showToast(msg, type = "ok") {
 }
 
 async function api(path, options = {}) {
+  if (state.demoMode) {
+    return demoApi(path, options);
+  }
   const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
   if (state.token) {
     headers["Authorization"] = `Bearer ${state.token}`;
   }
-  const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+  let res;
+  try {
+    res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+  } catch {
+    state.demoMode = true;
+    return demoApi(path, options);
+  }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     if (res.status === 401 && state.token && !path.startsWith("/api/auth/login")) {
@@ -190,11 +517,18 @@ window.switchView = function (viewName) {
 
 async function checkHealth() {
   const btn = document.getElementById("apiStatus");
+  const modeEl = document.getElementById("teamRuntimeMode");
   try {
     const h = await api("/api/health");
     btn.classList.add("ok");
     btn.classList.remove("err");
-    btn.title = "Server Backend Aktif (Penyimpanan JSON/Dictionary)";
+    if (state.demoMode) {
+      btn.title = "Mode Demo PaaS Aktif (Penyimpanan JSON In-Memory Browser)";
+      if (modeEl) modeEl.textContent = "Mode Demo PaaS (JSON)";
+    } else {
+      btn.title = "Server Backend Aktif (Penyimpanan JSON/Dictionary)";
+      if (modeEl) modeEl.textContent = "Server FastAPI Aktif";
+    }
     document.getElementById("totalOrdersCount").textContent = `${h.counts.orders} Pesanan`;
     if (h.next_order_id) {
       document.getElementById("nextOrderNumber").textContent = `#${h.next_order_id}`;
@@ -203,6 +537,7 @@ async function checkHealth() {
     btn.classList.add("err");
     btn.classList.remove("ok");
     btn.title = "Server Backend Tidak Aktif — jalankan uvicorn pada port 8000";
+    if (modeEl) modeEl.textContent = "Offline";
   }
 }
 
@@ -1024,4 +1359,8 @@ document.getElementById("customerForm").addEventListener("submit", async (e) => 
   setLiveDate();
   await restoreSession();
   await refreshAll();
+  const initialView = new URLSearchParams(window.location.search).get("view") || window.location.hash.replace("#", "");
+  if (initialView === "team") {
+    switchView("team");
+  }
 })();

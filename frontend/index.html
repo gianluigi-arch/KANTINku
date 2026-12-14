@@ -41,6 +41,11 @@
           <span>Riwayat</span>
         </button>
 
+        <button class="pill-nav" data-view="team">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Tim Kami</span>
+        </button>
+
         <!-- KHUSUS ADMIN: tersembunyi untuk Pengunjung & Pelanggan -->
         <button class="pill-nav hidden" id="navAdminBtn" data-view="admin">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -371,6 +376,185 @@
             </div>
           </aside>
         </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- HALAMAN 4: PROFIL ANGGOTA KELOMPOK (KHUSUS TUGAS 12 PAAS)           -->
+    <!-- =================================================================== -->
+    <section id="view-team" class="view">
+      <div class="pos-layout">
+        <!-- KOLOM KIRI: RINGKASAN KELOMPOK & KARTU 4 ANGGOTA -->
+        <div class="pos-left">
+          <div class="kpi-grid">
+            <div class="kpi-card accent">
+              <div class="cat-ico-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </div>
+              <div class="kpi-body">
+                <div class="kpi-lbl">Nama Kelompok</div>
+                <div class="kpi-val">Mondar Mandir</div>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="cat-ico-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+              </div>
+              <div class="kpi-body">
+                <div class="kpi-lbl">Kelas &amp; Program Studi</div>
+                <div class="kpi-val">IF-12-07 &bull; Teknik Informatika</div>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="cat-ico-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </div>
+              <div class="kpi-body">
+                <div class="kpi-lbl">Dosen Pengampu</div>
+                <div class="kpi-val">Ipam Fuaddina Adam</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="team-grid">
+            <article class="member-card lead">
+              <div class="member-head">
+                <div class="member-avatar lead">GA</div>
+                <div class="member-identity">
+                  <div class="member-name-row">
+                    <h3>Gianluigi Andreas Putra Butarbutar</h3>
+                  </div>
+                  <div class="member-nim tnum">NIM 103112430245</div>
+                </div>
+                <span class="member-badge lead">Ketua</span>
+              </div>
+              <div class="member-role">Pengembang Full-Stack &amp; Cloud Deployment</div>
+              <p class="member-desc">
+                Merancang arsitektur REST API FastAPI, mengintegrasikan antarmuka kasir KantinKu, autentikasi berbasis peran (RBAC), serta melakukan deployment layanan PaaS di Vercel.
+              </p>
+              <div class="member-tags">
+                <span class="member-tag">FastAPI</span>
+                <span class="member-tag">Frontend POS</span>
+                <span class="member-tag">Vercel PaaS</span>
+              </div>
+            </article>
+
+            <article class="member-card">
+              <div class="member-head">
+                <div class="member-avatar">JS</div>
+                <div class="member-identity">
+                  <div class="member-name-row">
+                    <h3>Jeky Sebayang</h3>
+                  </div>
+                  <div class="member-nim tnum">NIM 103112430160</div>
+                </div>
+                <span class="member-badge">Anggota</span>
+              </div>
+              <div class="member-role">Perancang UI/UX &amp; Design System</div>
+              <p class="member-desc">
+                Menyusun wireframe, panduan warna warm-cream dan forest-green, konsistensi skala tipografi tabular, serta tata letak dua kolom responsif antar halaman.
+              </p>
+              <div class="member-tags">
+                <span class="member-tag">Wireframe</span>
+                <span class="member-tag">Design System</span>
+                <span class="member-tag">UI/UX</span>
+              </div>
+            </article>
+
+            <article class="member-card">
+              <div class="member-head">
+                <div class="member-avatar">DW</div>
+                <div class="member-identity">
+                  <div class="member-name-row">
+                    <h3>Denna Wahyu Setyobudi</h3>
+                  </div>
+                  <div class="member-nim tnum">NIM 103112430206</div>
+                </div>
+                <span class="member-badge">Anggota</span>
+              </div>
+              <div class="member-role">Pengujian API &amp; Keamanan Sistem</div>
+              <p class="member-desc">
+                Melakukan verifikasi alur transaksi multi-entitas (checkout, riwayat, dan pembatalan stok otomatis), validasi proteksi akses admin, serta analisis keamanan Firewall PaaS.
+              </p>
+              <div class="member-tags">
+                <span class="member-tag">API Testing</span>
+                <span class="member-tag">RBAC</span>
+                <span class="member-tag">Firewall</span>
+              </div>
+            </article>
+
+            <article class="member-card">
+              <div class="member-head">
+                <div class="member-avatar">EP</div>
+                <div class="member-identity">
+                  <div class="member-name-row">
+                    <h3>Eikel Prinst Sukatendel</h3>
+                  </div>
+                  <div class="member-nim tnum">NIM 103112430232</div>
+                </div>
+                <span class="member-badge">Anggota</span>
+              </div>
+              <div class="member-role">Arsitektur Cloud &amp; Dokumentasi</div>
+              <p class="member-desc">
+                Merancang arsitektur tiga lapis Multi-AZ, skema pembagian subnet jaringan, studi komparasi layanan IaaS versus PaaS, serta kompilasi dokumentasi teknis proyek.
+              </p>
+              <div class="member-tags">
+                <span class="member-tag">Cloud Arch</span>
+                <span class="member-tag">Subnetting</span>
+                <span class="member-tag">IaaS &amp; PaaS</span>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- KOLOM KANAN: PANEL INFO PROYEK & DEPLOYMENT (376px IDENTIK) -->
+        <aside class="receipt-panel">
+          <div class="receipt-top">
+            <h2 class="receipt-title">Profil Proyek</h2>
+            <span class="receipt-num">TUGAS 12</span>
+          </div>
+
+          <div class="order-list-box">
+            <div class="project-hero-box">
+              <img src="assets/logo-kantinku.svg" alt="Logo KantinKu" class="project-hero-logo" />
+              <div>
+                <div class="project-hero-name">KantinKu</div>
+                <div class="project-hero-sub">Aplikasi Pemesanan Menu Kantin Kampus</div>
+              </div>
+            </div>
+
+            <div class="admin-summary-row">
+              <span>Mata Kuliah</span>
+              <strong style="font-size:12px; text-align:right;">Komputasi Awan &amp; Terdistribusi</strong>
+            </div>
+            <div class="admin-summary-row">
+              <span>Kode MK</span>
+              <strong class="tnum" style="font-size:13px;">CAK3EAB3</strong>
+            </div>
+            <div class="admin-summary-row">
+              <span>Institusi</span>
+              <strong style="font-size:12px; text-align:right;">Universitas Telkom (2026)</strong>
+            </div>
+            <div class="admin-summary-row">
+              <span>Platform PaaS</span>
+              <strong style="font-size:13px;">Vercel</strong>
+            </div>
+            <div class="admin-summary-row">
+              <span>Mode Data</span>
+              <strong id="teamRuntimeMode" style="font-size:12px; text-align:right;">Memeriksa...</strong>
+            </div>
+            <div class="admin-summary-row">
+              <span>Repositori</span>
+              <a class="repo-link" href="https://github.com/gianluigi-arch/KANTINku" target="_blank" rel="noopener">gianluigi-arch/KANTINku</a>
+            </div>
+          </div>
+
+          <div class="payment-section">
+            <button type="button" class="btn-checkout" onclick="switchView('menu')">
+              Buka Katalog Menu
+            </button>
+          </div>
+        </aside>
       </div>
     </section>
   </div>
