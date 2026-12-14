@@ -732,7 +732,7 @@ function renderCart() {
     .filter((e) => e.item);
 
   if (!entries.length) {
-    container.innerHTML = `<div class="empty-cart-state">Belum ada menu dipilih.<br />Klik tombol <b>+</b> pada katalog menu.</div>`;
+    container.innerHTML = `<div class="empty-cart-state">Keranjang masih kosong. Pilih menu di sebelah kiri.</div>`;
     subtotalEl.textContent = "Rp0";
     totalEl.textContent = "Rp0";
     checkoutBtn.disabled = true;
