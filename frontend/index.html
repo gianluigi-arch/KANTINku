@@ -41,11 +41,6 @@
           <span>Riwayat</span>
         </button>
 
-        <button class="pill-nav" data-view="team">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          <span>Tim Kami</span>
-        </button>
-
         <!-- KHUSUS ADMIN: tersembunyi untuk Pengunjung & Pelanggan -->
         <button class="pill-nav hidden" id="navAdminBtn" data-view="admin">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -97,11 +92,11 @@
 
         <!-- KOLOM KANAN: PANEL DETAIL PESANAN -->
         <aside class="receipt-panel">
-          <!-- Header Rata Kiri + Badge Nomor Pesanan di Kanan -->
+          <!-- Header Rata Kiri + Nomor Order khusus Admin Kasir + Ikon Hapus -->
           <div class="receipt-top">
             <h2 class="receipt-title">Detail Pesanan</h2>
             <div class="receipt-top-actions">
-              <span class="receipt-num tnum" id="nextOrderNumber">#ORD-003</span>
+              <span class="receipt-num tnum hidden" id="nextOrderNumber">#ORD-003</span>
               <button class="clear-icon-btn" id="clearCartBtn" title="Kosongkan keranjang">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
               </button>
@@ -141,14 +136,9 @@
 
           <!-- Rincian Pembayaran & CTA Terkunci di Bawah Panel -->
           <div class="payment-section">
-            <div class="section-mini-label">Rincian Pembayaran</div>
-            <div class="pay-row tnum">
-              <span>Subtotal</span>
+            <div class="pay-row tnum" id="cartItemCountRow">
+              <span id="cartItemCountLabel">0 item dipilih</span>
               <span id="cartSubtotal">Rp0</span>
-            </div>
-            <div class="pay-row tnum">
-              <span>Biaya Layanan</span>
-              <span>Rp0</span>
             </div>
             <div class="pay-divider"></div>
             <div class="pay-row pay-total tnum">
@@ -557,6 +547,20 @@
         </aside>
       </div>
     </section>
+
+    <!-- FOOTER HALAMAN (Tim Kami dipindahkan dari navigasi utama) -->
+    <footer class="app-footer">
+      <div class="footer-left">
+        <span>KantinKu &mdash; Kantin Kampus</span>
+        <span class="footer-sep">&middot;</span>
+        <span>Buka 07.00 &ndash; 17.00 WIB</span>
+      </div>
+      <div class="footer-links">
+        <button type="button" class="footer-link-btn" id="footerTeamBtn" onclick="switchView('team')">Tim Kami</button>
+        <span class="footer-sep">&middot;</span>
+        <a href="https://github.com/gianluigi-arch/KANTINku" target="_blank" rel="noopener" class="footer-link-btn">Repositori</a>
+      </div>
+    </footer>
   </div>
 
   <!-- ======================================================================= -->

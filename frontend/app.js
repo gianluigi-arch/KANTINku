@@ -21,6 +21,7 @@ const state = {
   selectedHistoryId: null,
   historyQuery: "",
   cart: {},      // { menu_id: { qty, note } }
+  openNoteIds: {}, // { menu_id: true } untuk toggle input catatan per item
   activeCategory: "Semua",
   searchQuery: "",
   orderType: "Makan di Tempat",
@@ -438,6 +439,7 @@ function updateAuthUI() {
   document.getElementById("openAuthBtn").classList.toggle("hidden", isLoggedIn);
   document.getElementById("userChip").classList.toggle("hidden", !isLoggedIn);
   document.getElementById("navAdminBtn").classList.toggle("hidden", !isAdmin);
+  document.getElementById("nextOrderNumber").classList.toggle("hidden", !isAdmin);
   document.getElementById("navMenuLabel").textContent = isAdmin ? "Kasir" : "Menu";
 
   if (isLoggedIn) {
@@ -508,6 +510,8 @@ window.switchView = function (viewName) {
   document.querySelectorAll(".pill-nav").forEach((b) => {
     b.classList.toggle("active", b.dataset.view === viewName);
   });
+  const ftBtn = document.getElementById("footerTeamBtn");
+  if (ftBtn) ftBtn.classList.toggle("active", viewName === "team");
   document.querySelectorAll(".view").forEach((v) => {
     v.classList.toggle("active", v.id === `view-${viewName}`);
   });
@@ -623,7 +627,7 @@ function renderCategoryCards() {
               <span class="cat-title">${cat}</span>
               ${lowStock ? `<span class="cat-badge-restock">Perlu Restock</span>` : ""}
             </div>
-            <div class="cat-count">${totalStock} stok &bull; ${list.length} menu</div>
+            <div class="cat-count">${isAdmin ? `${totalStock} stok &bull; ${list.length} menu` : `${list.length} menu`}</div>
           </div>
         </div>
       `;
@@ -665,9 +669,20 @@ function renderMenuGrid() {
             ? `Restock • ${m.stock}`
             : `Sisa ${m.stock}`
           : `Stok ${m.stock}`;
+      const isMaxed = remain <= 0 && m.stock > 0;
+      const actionHtml =
+        m.stock === 0
+          ? `<span class="max-limit-tag">Habis</span>`
+          : isMaxed
+          ? `<span class="max-limit-tag tnum" title="Seluruh stok yang tersedia sudah ada di keranjang">Maks. ${m.stock}</span>`
+          : `<button
+              class="add-circle-btn"
+              onclick="addToCart('${m.id}')"
+              title="Tambah ke pesanan"
+            >+</button>`;
       return `
         <div class="prod-card ${inCart > 0 ? "in-cart" : ""}">
-          <div class="prod-img-wrap">
+          <div class="prod-img-wrap" data-item="${m.id}">
             <div class="prod-badges">
               <span class="stock-chip ${isLow ? "low" : ""}">${stockLabel}</span>
               ${inCart > 0 ? `<span class="qty-bubble">${inCart}</span>` : ""}
@@ -679,12 +694,7 @@ function renderMenuGrid() {
               <div class="prod-name">${m.name}</div>
               <div class="prod-price">${rp(m.price)}</div>
             </div>
-            <button
-              class="add-circle-btn"
-              ${remain <= 0 ? "disabled" : ""}
-              onclick="addToCart('${m.id}')"
-              title="${remain <= 0 ? "Stok habis atau maksimal" : "Tambah ke pesanan"}"
-            >+</button>
+            ${actionHtml}
           </div>
         </div>
       `;
@@ -721,9 +731,19 @@ window.updateCartNote = function (menuId, val) {
   if (state.cart[menuId]) state.cart[menuId].note = val;
 };
 
+window.toggleCartNote = function (menuId) {
+  state.openNoteIds[menuId] = !state.openNoteIds[menuId];
+  renderCart();
+  if (state.openNoteIds[menuId]) {
+    const inp = document.getElementById(`note-input-${menuId}`);
+    if (inp) inp.focus();
+  }
+};
+
 function renderCart() {
   const container = document.getElementById("cartItems");
   const subtotalEl = document.getElementById("cartSubtotal");
+  const countEl = document.getElementById("cartItemCountLabel");
   const totalEl = document.getElementById("cartTotal");
   const checkoutBtn = document.getElementById("checkoutBtn");
 
@@ -732,7 +752,9 @@ function renderCart() {
     .filter((e) => e.item);
 
   if (!entries.length) {
+    state.openNoteIds = {};
     container.innerHTML = `<div class="empty-cart-state">Keranjang masih kosong. Pilih menu di sebelah kiri.</div>`;
+    if (countEl) countEl.textContent = "0 item dipilih";
     subtotalEl.textContent = "Rp0";
     totalEl.textContent = "Rp0";
     checkoutBtn.disabled = true;
@@ -741,36 +763,53 @@ function renderCart() {
   }
 
   let total = 0;
+  let totalQty = 0;
   container.innerHTML = entries
     .map(({ item, qty, note }) => {
       const sub = item.price * qty;
       total += sub;
+      totalQty += qty;
+      const isNoteOpen = Boolean(state.openNoteIds[item.id]);
+      const hasNote = Boolean((note || "").trim());
+      const atMax = qty >= item.stock;
       return `
         <div class="cart-row">
-          <div class="cart-thumb">
-            <img src="${getImg(item)}" alt="${item.name}" />
+          <div class="cart-row-main">
+            <div class="cart-thumb">
+              <img src="${getImg(item)}" alt="${item.name}" />
+            </div>
+            <div class="cart-meta">
+              <div class="cart-item-name">${item.name}</div>
+              <div class="cart-item-price">${rp(sub)} <span class="cart-unit-price">(${rp(item.price)})</span></div>
+              <button type="button" class="note-toggle-btn ${hasNote ? "has-note" : ""}" onclick="toggleCartNote('${item.id}')">
+                ${hasNote ? `Catatan: ${note.replace(/</g, "&lt;")}` : "+ Catatan"}
+              </button>
+            </div>
+            <div class="mini-stepper">
+              <button class="step-btn" onclick="changeCartQty('${item.id}', -1)" title="Kurangi jumlah">&minus;</button>
+              <span class="step-qty">${qty}</span>
+              <button class="step-btn" ${atMax ? "disabled" : ""} onclick="changeCartQty('${item.id}', 1)" title="${atMax ? `Maks. ${item.stock}` : "Tambah jumlah"}">+</button>
+            </div>
           </div>
-          <div class="cart-meta">
-            <div class="cart-item-name">${item.name}</div>
-            <div class="cart-item-price">${rp(item.price)} &times; ${qty} &bull; <b>${rp(sub)}</b></div>
-            <input
-              type="text"
-              class="cart-note-input"
-              placeholder="Tambah catatan (opsional)..."
-              value="${note.replace(/"/g, "&quot;")}"
-              oninput="updateCartNote('${item.id}', this.value)"
-            />
-          </div>
-          <div class="mini-stepper">
-            <button class="step-btn" onclick="changeCartQty('${item.id}', 1)" title="Tambah jumlah">+</button>
-            <span class="step-qty">${qty}</span>
-            <button class="step-btn" onclick="changeCartQty('${item.id}', -1)" title="Kurangi jumlah">&minus;</button>
-          </div>
+          ${
+            isNoteOpen
+              ? `<input
+                  id="note-input-${item.id}"
+                  type="text"
+                  class="cart-note-input"
+                  placeholder="Contoh: sambal pisah, sedikit es..."
+                  value="${(note || "").replace(/"/g, "&quot;")}"
+                  oninput="updateCartNote('${item.id}', this.value)"
+                  onblur="if(!this.value.trim()){state.openNoteIds['${item.id}']=false;renderCart();}"
+                />`
+              : ""
+          }
         </div>
       `;
     })
     .join("");
 
+  if (countEl) countEl.textContent = `${totalQty} item dipilih`;
   subtotalEl.textContent = rp(total);
   totalEl.textContent = rp(total);
   checkoutBtn.disabled = false;
