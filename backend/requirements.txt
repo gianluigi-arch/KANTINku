@@ -1,2 +1,6 @@
-fastapi>=0.115.0
-uvicorn[standard]>=0.30.0
+# Twelve-Factor App — Factor II: Dependencies (Versi Terkunci / Pinned)
+fastapi==0.168.0
+uvicorn[standard]==0.57.0
+pydantic==2.14.4
+python-dotenv==1.2.4
+httpx==0.29.0

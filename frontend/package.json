@@ -1,0 +1,15 @@
+{
+  "name": "kantinku-frontend",
+  "version": "2.1.0",
+  "private": true,
+  "description": "Antarmuka web front-end aplikasi pemesanan kantin kampus KantinKu (Kelompok Mondar Mandir - IF-12-07)",
+  "author": "Kelompok Mondar Mandir <gianluigiandreas@gmail.com>",
+  "license": "MIT",
+  "scripts": {
+    "dev": "npx serve -l 5500 .",
+    "start": "python -m http.server 5500"
+  },
+  "devDependencies": {
+    "serve": "^14.2.4"
+  }
+}

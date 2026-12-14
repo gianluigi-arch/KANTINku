@@ -18,13 +18,27 @@ Proyek aplikasi web **Kelompok Mondar Mandir (IF-12-07)** untuk mata kuliah *Kom
 
 ---
 
+## Penerapan 3 Prinsip Twelve-Factor App (Tugas 13 — SaaS)
+1. **Factor I — Codebase:** Satu basis kode terpusat pada repositori GitHub (`https://github.com/gianluigi-arch/KANTINku`) dilengkapi `.gitignore` agar berkas rahasia (`.env`), cache Python (`__pycache__/`), dan `node_modules/` tidak terlacak.
+2. **Factor II — Dependencies:**
+   - **Back-end (Python):** Seluruh pustaka dideklarasikan secara eksplisit dengan versi terkunci (*pinned*) di `backend/requirements.txt` (`fastapi==0.168.0`, `uvicorn[standard]==0.57.0`, `pydantic==2.14.4`, `python-dotenv==1.2.4`, `httpx==0.29.0`) dan dijalankan di dalam *virtual environment* (`python -m venv .venv`).
+   - **Front-end (JavaScript):** Metadata proyek, skrip pengembangan, dan dependensi dideklarasikan pada `frontend/package.json`.
+3. **Factor III — Config (Development Configuration):**
+   - **Back-end:** Parameter lingkungan (`APP_ENV`, `APP_HOST`, `APP_PORT`, `CORS_ORIGINS`, `SECRET_SALT`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`) dimuat dari berkas `.env` (template di `backend/.env.example`) melalui `python-dotenv` dan `os.getenv()`.
+   - **Front-end:** Parameter lingkungan (`APP_ENV`, `API_BASE_URL`, `ENABLE_DEMO_FALLBACK`, `APP_VERSION`) dipisahkan pada `frontend/config.js` (template di `frontend/config.example.js` & `frontend/.env.example`) sehingga pergantian lingkungan *development* ↔ *production* (Vercel: https://kantinku-tan.vercel.app) tidak memerlukan perubahan pada logika `app.js`.
+
+---
+
 ## Cara Menjalankan di Komputer Lokal
 
 ### 1. Jalankan Backend (Terminal 1)
 ```bash
 cd backend
+python -m venv .venv
+# Windows: .venv\Scripts\activate  |  Linux/macOS: source .venv/bin/activate
+copy .env.example .env
 pip install -r requirements.txt
-python -m uvicorn app:app --host 0.0.0.0 --port 8000 --reload
+python app.py
 ```
 - Backend aktif di: `http://localhost:8000`
 - Dokumentasi interaktif Swagger UI (untuk demo/uji API): `http://localhost:8000/docs`

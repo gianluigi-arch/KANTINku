@@ -1,6 +1,9 @@
-// Ganti URL ini ke Public IP / Domain backend kamu saat backend di-deploy publik.
+// Membaca konfigurasi lingkungan dari config.js (Twelve-Factor App — Factor III: Config).
 // Saat di-deploy statis di Vercel (PaaS), otomatis beralih ke Mode Demo JSON interaktif.
-const API_BASE = window.KANTINKU_API_URL || "http://localhost:8000";
+const APP_CONFIG = window.KANTINKU_CONFIG || {};
+const API_BASE = window.KANTINKU_API_URL || APP_CONFIG.API_BASE_URL || "http://localhost:8000";
+const APP_ENV = APP_CONFIG.APP_ENV || "development";
+const ENABLE_DEMO_FALLBACK = APP_CONFIG.ENABLE_DEMO_FALLBACK !== false;
 const TOKEN_KEY = "kantinku_auth_token";
 const IS_LOCAL_HOST =
   window.location.hostname === "localhost" ||
@@ -8,7 +11,7 @@ const IS_LOCAL_HOST =
   window.location.protocol === "file:";
 
 const state = {
-  demoMode: !window.KANTINKU_API_URL && !IS_LOCAL_HOST,
+  demoMode: ENABLE_DEMO_FALLBACK && !window.KANTINKU_API_URL && !IS_LOCAL_HOST,
   token: localStorage.getItem(TOKEN_KEY) || null,
   user: null,    // null (Pengunjung) | { id, name, role: "customer"|"admin", nim?, username? }
   customers: [], // hanya diisi jika Admin

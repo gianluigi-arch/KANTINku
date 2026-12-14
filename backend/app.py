@@ -1,20 +1,40 @@
 import hashlib
+import os
 import secrets
 from datetime import datetime
+from pathlib import Path
 from typing import List, Optional
+from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
+# ==============================================================================
+# TWELVE-FACTOR APP (FACTOR III: CONFIG) — MUAT VARIABEL LINGKUNGAN (.env)
+# ==============================================================================
+load_dotenv(dotenv_path=Path(__file__).resolve().parent / ".env")
+
+APP_NAME = os.getenv("APP_NAME", "KantinKu API")
+APP_ENV = os.getenv("APP_ENV", "development")
+APP_VERSION = os.getenv("APP_VERSION", "2.1.0")
+APP_HOST = os.getenv("APP_HOST", "0.0.0.0")
+APP_PORT = int(os.getenv("APP_PORT", "8000"))
+CORS_ORIGINS_RAW = os.getenv("CORS_ORIGINS", "*")
+CORS_ORIGINS = [o.strip() for o in CORS_ORIGINS_RAW.split(",") if o.strip()] or ["*"]
+SECRET_SALT = os.getenv("SECRET_SALT", "kantinku_salt")
+ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "admin")
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "admin123")
+DEFAULT_CUSTOMER_PASSWORD = os.getenv("DEFAULT_CUSTOMER_PASSWORD", "123456")
+
 app = FastAPI(
-    title="KantinKu API",
-    description="Backend REST API Aplikasi Pemesanan Kantin dengan Auth & RBAC (Penyimpanan In-Memory JSON/Dictionary tanpa Database)",
-    version="2.0.0",
+    title=APP_NAME,
+    description="Backend REST API Aplikasi Pemesanan Kantin dengan Auth, RBAC & Twelve-Factor Config (Penyimpanan In-Memory JSON/Dictionary tanpa Database)",
+    version=APP_VERSION,
 )
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=CORS_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -27,19 +47,19 @@ app.add_middleware(
 VALID_STATUSES = ["Menunggu", "Diproses", "Siap Diambil", "Selesai", "Dibatalkan"]
 
 def hash_pw(raw: str) -> str:
-    return hashlib.sha256(f"kantinku_salt::{raw}".encode("utf-8")).hexdigest()
+    return hashlib.sha256(f"{SECRET_SALT}::{raw}".encode("utf-8")).hexdigest()
 
 def safe_customer(c: dict) -> dict:
     return {k: v for k, v in c.items() if k != "password_hash"}
 
 def get_initial_data():
     admins = {
-        "admin": {
+        ADMIN_USERNAME: {
             "id": "ADMIN-001",
-            "username": "admin",
+            "username": ADMIN_USERNAME,
             "name": "Staf Kantin (Admin)",
             "role": "admin",
-            "password_hash": hash_pw("admin123"),
+            "password_hash": hash_pw(ADMIN_PASSWORD),
         }
     }
 
@@ -49,28 +69,28 @@ def get_initial_data():
             "name": "Gianluigi Andreas Putra Butarbutar",
             "nim": "103112430245",
             "phone": "081234567001",
-            "password_hash": hash_pw("123456"),
+            "password_hash": hash_pw(DEFAULT_CUSTOMER_PASSWORD),
         },
         "CUST-002": {
             "id": "CUST-002",
             "name": "Jeky Sebayang",
             "nim": "103112430160",
             "phone": "081234567002",
-            "password_hash": hash_pw("123456"),
+            "password_hash": hash_pw(DEFAULT_CUSTOMER_PASSWORD),
         },
         "CUST-003": {
             "id": "CUST-003",
             "name": "Denna Wahyu Setyobudi",
             "nim": "103112430206",
             "phone": "081234567003",
-            "password_hash": hash_pw("123456"),
+            "password_hash": hash_pw(DEFAULT_CUSTOMER_PASSWORD),
         },
         "CUST-004": {
             "id": "CUST-004",
             "name": "Eikel Prinst Sukatendel",
             "nim": "103112430232",
             "phone": "081234567004",
-            "password_hash": hash_pw("123456"),
+            "password_hash": hash_pw(DEFAULT_CUSTOMER_PASSWORD),
         },
     }
 
@@ -262,7 +282,9 @@ class OrderUpdate(BaseModel):
 def health_check():
     return {
         "status": "ok",
-        "service": "KantinKu Backend API",
+        "service": APP_NAME,
+        "environment": APP_ENV,
+        "version": APP_VERSION,
         "storage": "In-Memory JSON/Dictionary (No Database)",
         "counts": {
             "customers": len(customers_db),
@@ -623,3 +645,8 @@ def get_customer_order_history(customer_id: str, user: dict = Depends(require_au
         "total_spent": total_spent,
         "orders": cust_orders,
     }
+
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("app:app", host=APP_HOST, port=APP_PORT, reload=(APP_ENV == "development"))
