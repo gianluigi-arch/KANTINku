@@ -732,12 +732,22 @@ window.updateCartNote = function (menuId, val) {
 };
 
 window.toggleCartNote = function (menuId) {
-  state.openNoteIds[menuId] = !state.openNoteIds[menuId];
+  state.openNoteIds[menuId] = true;
   renderCart();
-  if (state.openNoteIds[menuId]) {
-    const inp = document.getElementById(`note-input-${menuId}`);
-    if (inp) inp.focus();
+  const inp = document.getElementById(`note-input-${menuId}`);
+  if (inp) {
+    inp.focus();
+    const len = inp.value.length;
+    inp.setSelectionRange(len, len);
   }
+};
+
+window.closeCartNote = function (menuId) {
+  if (state.cart[menuId]) {
+    state.cart[menuId].note = (state.cart[menuId].note || "").trim();
+  }
+  state.openNoteIds[menuId] = false;
+  renderCart();
 };
 
 function renderCart() {
@@ -768,7 +778,8 @@ function renderCart() {
       total += sub;
       totalQty += qty;
       const isNoteOpen = Boolean(state.openNoteIds[item.id]);
-      const hasNote = Boolean((note || "").trim());
+      const cleanNote = (note || "").trim();
+      const hasNote = Boolean(cleanNote);
       const atMax = qty >= item.stock;
       const priceHtml =
         qty > 1
@@ -783,9 +794,13 @@ function renderCart() {
             <div class="cart-meta">
               <div class="cart-item-name">${item.name}</div>
               <div class="cart-item-price">${priceHtml}</div>
-              <button type="button" class="note-toggle-btn ${hasNote ? "has-note" : ""}" onclick="toggleCartNote('${item.id}')">
-                ${hasNote ? `Catatan: ${note.replace(/</g, "&lt;")}` : "+ Catatan"}
-              </button>
+              ${
+                !isNoteOpen
+                  ? `<button type="button" class="note-toggle-btn ${hasNote ? "has-note" : ""}" onclick="toggleCartNote('${item.id}')" title="${hasNote ? "Klik untuk mengubah catatan" : "Tambahkan catatan pesanan"}">
+                      ${hasNote ? `Catatan: ${cleanNote.replace(/</g, "&lt;")}` : "+ Catatan"}
+                    </button>`
+                  : ""
+              }
             </div>
             <div class="mini-stepper">
               <button class="step-btn" onclick="changeCartQty('${item.id}', -1)" title="Kurangi jumlah">&minus;</button>
@@ -799,10 +814,11 @@ function renderCart() {
                   id="note-input-${item.id}"
                   type="text"
                   class="cart-note-input"
-                  placeholder="Contoh: sambal pisah, sedikit es..."
+                  placeholder="Contoh: pisah kuah, sedikit es... (Enter untuk simpan)"
                   value="${(note || "").replace(/"/g, "&quot;")}"
                   oninput="updateCartNote('${item.id}', this.value)"
-                  onblur="if(!this.value.trim()){state.openNoteIds['${item.id}']=false;renderCart();}"
+                  onkeydown="if(event.key==='Enter'||event.key==='Escape'){event.preventDefault();closeCartNote('${item.id}');}"
+                  onblur="closeCartNote('${item.id}')"
                 />`
               : ""
           }
