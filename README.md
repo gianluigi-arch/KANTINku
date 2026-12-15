@@ -1,6 +1,6 @@
 # KantinKu — Aplikasi Pemesanan Menu Kantin
 
-Proyek aplikasi web **Kelompok Mondar Mandir (IF-12-07)** untuk mata kuliah *Komputasi Awan dan Terdistribusi* (Universitas Telkom).
+Proyek aplikasi web **Kelompok Mondar Mandir (IF-12-07)** untuk mata kuliah *Komputasi Awan dan Terdistribusi* (Universitas Telkom Purwokerto).
 
 ## Arsitektur & Spesifikasi
 - **Frontend:** HTML, CSS, Vanilla JavaScript (`frontend/`) — gaya POS *warm-cream & forest-green* lengkap dengan logo vektor khusus (`assets/logo-kantinku.svg`) dan 6 foto produk studio.
